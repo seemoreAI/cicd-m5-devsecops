@@ -1,0 +1,59 @@
+name: Task Manager Frontend Test
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright dependencies
+        working-directory: services/frontend/test
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build frontend dependencies
+        run: |
+          docker build -t task-manager-api:test ./services/api
+          docker build -t task-manager-monitor:test ./services/monitor
+          docker build -t task-manager-frontend:test ./services/frontend
+
+      - name: Start task manager stack
+        run: |
+          docker rm -f redis api monitor frontend >/dev/null 2>&1 || true
+          docker network rm task-manager-test >/dev/null 2>&1 || true
+          docker network create task-manager-test
+          docker run -d --name redis --network task-manager-test redis:8.4.0-alpine
+          docker run -d --name api --network task-manager-test -e REDIS_HOST=redis task-manager-api:test
+          docker run -d --name monitor --network task-manager-test -e REDIS_HOST=redis task-manager-monitor:test
+          docker run -d --name frontend --network task-manager-test -p 80:80 task-manager-frontend:test
+
+      - name: Wait for services
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost/ >/dev/null && curl -fsS http://localhost/api/python/tasks >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs frontend
+          docker logs api
+          docker logs monitor
+          exit 1
+
+      - name: Run frontend smoke test
+        run: chmod +x services/frontend/test/smoke_test.sh && services/frontend/test/smoke_test.sh
+
+      - name: Run Playwright tests
+        working-directory: services/frontend/test
+        run: npx playwright test test_ui.spec.js

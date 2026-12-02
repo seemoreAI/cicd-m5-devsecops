@@ -1,0 +1,24 @@
+name: Task Manager Frontend
+
+# based on this https://github.com/seemoreAI/ci-cd-test-m3-m4-helm/blob/main/.gitea/workflows/ci-frontend.yaml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/frontend/**'
+  workflow_dispatch:
+
+jobs:
+  lint:
+    uses: ./.gitea/workflows/ci-4-frontend-1-lint.yaml
+
+  test:
+    needs: lint
+    uses: ./.gitea/workflows/ci-4-frontend-2-test.yaml
+
+  build:
+    needs: test 
+    uses: ./.gitea/workflows/ci-4-frontend-3-build.yaml
