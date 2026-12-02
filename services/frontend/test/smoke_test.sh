@@ -2,7 +2,7 @@
 echo "🔍 Starting Frontend Smoke Test..."
 
 # 1. Check if Nginx is serving the page
-STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8088)
+STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1)
 if [ "$STATUS" -eq 200 ]; then
     echo "✅ [PASS] Nginx is up."
 else
@@ -11,7 +11,7 @@ else
 fi
 
 # 2. Check if the Task List container exists in the HTML
-if curl -s http://127.0.0.1:8088 | grep -q 'id="task-list"'; then
+if curl -s http://127.0.0.1 | grep -q 'id="task-list"'; then
     echo "✅ [PASS] Task List container found in DOM."
 else
     echo "❌ [FAIL] Missing #task-list element. UI will not render tasks."
