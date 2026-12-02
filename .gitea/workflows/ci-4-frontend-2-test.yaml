@@ -15,7 +15,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          
+
       - name: Build frontend dependencies
         run: |
           docker build -t task-manager-api:test ./services/api
@@ -24,18 +24,20 @@ jobs:
 
       - name: Start task manager stack
         run: |
-          docker rm -f redis api monitor frontend >/dev/null 2>&1 || true
+          docker ps -a --format '{{.Names}}' |
+            grep -E '^(redis|api|monitor|frontend)([._-][0-9]+)?$' |
+            xargs -r docker rm -f
           docker network rm task-manager-test >/dev/null 2>&1 || true
           docker network create task-manager-test
           docker run -d --name redis --network task-manager-test redis:8.4.0-alpine
           docker run -d --name api --network task-manager-test -e REDIS_HOST=redis task-manager-api:test
           docker run -d --name monitor --network task-manager-test -e REDIS_HOST=redis task-manager-monitor:test
-          docker run -d --name frontend --network task-manager-test -p 80:80 task-manager-frontend:test
+          docker run -d --name frontend --network task-manager-test -p 8088:80 task-manager-frontend:test
 
       - name: Wait for services
         run: |
           for i in {1..30}; do
-            if curl -fsS http://localhost/ >/dev/null && curl -fsS http://localhost/api/python/tasks >/dev/null; then
+            if curl -fsS http://localhost:8088 >/dev/null && curl -fsS http://localhost:8088/api/python/tasks >/dev/null; then
               exit 0
             fi
             sleep 2
