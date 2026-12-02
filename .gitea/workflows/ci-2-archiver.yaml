@@ -1,0 +1,22 @@
+name: Task Manager Archiver
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/archiver/**'
+  workflow_dispatch:
+
+jobs:
+  lint:
+    uses: ./.gitea/workflows/ci-2-archiver-1-lint.yaml
+
+  test:
+    needs: lint
+    uses: ./.gitea/workflows/ci-2-archiver-2-test.yaml
+
+  build:
+    needs: test 
+    uses: ./.gitea/workflows/ci-2-archiver-3-build.yaml

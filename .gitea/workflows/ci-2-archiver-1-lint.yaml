@@ -1,0 +1,23 @@
+name: Task Manager Archiver Lint
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Install hadolint
+        run: |
+          wget -O hadolint -q https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+          install -o root -g root -m 0755 hadolint /usr/local/bin/hadolint
+          hadolint -v
+
+      - name: Dockerfile linting
+        run: |
+          hadolint services/archiver/Dockerfile
+          echo $?
