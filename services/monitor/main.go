@@ -3,13 +3,14 @@ package main
 
 import (
 	"context"
-	"log"
-	"os"
 	"github.com/gofiber/fiber/v2"
 	"github.com/redis/go-redis/v9"
+	"log"
+	"os"
 )
 
 var ctx = context.Background()
+
 const cErrorCode = 500
 
 // CategorizeTask identifies if a task is 'Actionable' or 'Done'.
@@ -33,7 +34,7 @@ func main() {
 	if redisPort == "" {
 		redisPort = "6379"
 	}
-	
+
 	redisPassword := os.Getenv("REDIS_PASSWORD")
 	redisAddr := redisHost + ":" + redisPort
 

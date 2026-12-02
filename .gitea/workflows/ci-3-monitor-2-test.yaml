@@ -1,0 +1,23 @@
+name: Task Manager Monitor Test
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          cache-dependency-path: services/monitor/go.sum
+
+      - name: Run Go tests
+        run: |
+          cd services/monitor
+          go test ./...

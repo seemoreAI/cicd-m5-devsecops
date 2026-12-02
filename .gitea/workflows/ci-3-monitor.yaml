@@ -1,0 +1,22 @@
+name: Task Manager Monitor
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/monitor/**'
+  workflow_dispatch:
+
+jobs:
+  lint:
+    uses: ./.gitea/workflows/ci-3-monitor-1-lint.yaml
+
+  test:
+    needs: lint
+    uses: ./.gitea/workflows/ci-3-monitor-2-test.yaml
+
+  build:
+    needs: test
+    uses: ./.gitea/workflows/ci-3-monitor-3-build.yaml
