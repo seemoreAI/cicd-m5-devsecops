@@ -15,9 +15,10 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.21'
-          cache-dependency-path: services/monitor/go.sum
+         
 
       - name: Run Go tests
         run: |
           cd services/monitor
+          go mod tidy
           go test ./...

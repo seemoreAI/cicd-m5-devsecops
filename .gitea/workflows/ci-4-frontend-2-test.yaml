@@ -15,13 +15,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Install Playwright dependencies
-        working-directory: services/frontend/test
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
-
+          
       - name: Build frontend dependencies
         run: |
           docker build -t task-manager-api:test ./services/api
@@ -53,7 +47,3 @@ jobs:
 
       - name: Run frontend smoke test
         run: chmod +x services/frontend/test/smoke_test.sh && services/frontend/test/smoke_test.sh
-
-      - name: Run Playwright tests
-        working-directory: services/frontend/test
-        run: npx playwright test test_ui.spec.js

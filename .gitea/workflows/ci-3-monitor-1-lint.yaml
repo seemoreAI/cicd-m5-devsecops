@@ -25,13 +25,17 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.21'
-          cache-dependency-path: services/monitor/go.sum
+          go-version: '1.21'         
 
       - name: Check Go formatting
         run: |
           cd services/monitor
           test -z "$(gofmt -l .)"
+
+      - name: Resolve Go dependencies
+        run: |
+          cd services/monitor
+          go mod tidy
 
       - name: Run Go vet
         run: |
