@@ -6,14 +6,31 @@ metadata:
     app: {{ .Release.Name }}-task-manager
     service: monitor
 spec:
+  securityContext:
+    runAsUser: 1000
   containers:
   - name: monitor
     image: {{ .Values.global.registry }}/task-manager-monitor:{{ .Values.monitor.tag }}
+    securityContext:
+      readOnlyRootFilesystem: true
+    resources:      
+      requests:
+        memory: "128Mi"
+        cpu: "250m"
+      limits:
+        memory: "256Mi"
+        cpu: "500m"
     ports:
     - containerPort: 8080
     env:
     - name: REDIS_HOST
       value: "{{ .Release.Name }}-db"
+    - name: REDIS_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: "{{ .Release.Name }}-secret"
+          key: CLI_PASSWORD
+
 ---
 apiVersion: v1
 kind: Service

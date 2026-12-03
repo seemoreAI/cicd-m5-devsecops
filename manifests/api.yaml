@@ -6,9 +6,20 @@ metadata:
     app: task-manager
     service: api
 spec:
+  securityContext:
+    runAsUser: 1000
   containers:
   - name: api
     image: 192.168.56.12:5000/task-manager-api:latest
+    securityContext:
+      readOnlyRootFilesystem: true
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "250m"
+      limits:
+        memory: "256Mi"
+        cpu: "500m"
     ports:
     - containerPort: 5000
     env:

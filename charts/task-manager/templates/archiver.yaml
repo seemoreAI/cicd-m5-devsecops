@@ -6,9 +6,26 @@ metadata:
     app: {{ .Release.Name }}-task-manager
     service: archiver
 spec:
+  securityContext:
+    runAsUser: 1000
   containers:
   - name: archiver
     image: {{ .Values.global.registry }}/task-manager-archiver:{{ .Values.archiver.tag }}
+    securityContext:
+      readOnlyRootFilesystem: true
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "250m"
+      limits:
+        memory: "256Mi"
+        cpu: "500m"
     env:
     - name: REDIS_HOST
       value: "{{ .Release.Name }}-db"
+    - name: REDIS_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: "{{ .Release.Name }}-secret"
+          key: CLI_PASSWORD
+
