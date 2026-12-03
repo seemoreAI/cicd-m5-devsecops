@@ -10,5 +10,11 @@ spec:
   - name: archiver
     image: 192.168.56.12:5000/task-manager-archiver:latest
     env:
+    - name: REDIS_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: task-manager-secret
+          key: cli-password
+
     - name: REDIS_HOST
       value: "db"
