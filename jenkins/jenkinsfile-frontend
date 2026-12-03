@@ -10,6 +10,9 @@ pipeline {
         IMAGE_TAG = "${env.BUILD_NUMBER}"
         DOCKER = "192.168.56.12"
         REGISTRY_URL = "${DOCKER}:5000"
+        SOPS_AGE_KEY = credentials('sops-age-key')
+        RELEASE_NAME = "demo"
+
     }
     stages {
         stage('Lint the Frontend') {
@@ -69,14 +72,19 @@ pipeline {
                     expression { return params.FORCE_ALL }
                 }
             }
+            when { 
+                anyOf {
+                    changeset "services/frontend/**" 
+                    expression { return params.FORCE_ALL }
+                }
+            }
             steps {
                 sh '''
-                cd infrastructure
-                export FRONTEND_TAG=${IMAGE_TAG}
-                docker compose up -d --no-deps frontend
+                helm secrets upgrade --install ${RELEASE_NAME} ./charts/task-manager --reuse-values --set frontend.tag=${IMAGE_TAG} -f ./charts/task-manager/secrets.enc.yaml --atomic --timeout 5m --wait
                 '''
             }
         }
+
         stage('Clean')
         {
             steps
