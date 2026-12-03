@@ -1,0 +1,22 @@
+name: Task Manager Frontend Deploy
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+env:
+  DB_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Deploy Docker Compose
+        run: |
+          hash=${{ env.GITHUB_SHA }}
+          export FRONTEND_TAG=${hash::10}
+          echo "Using tag $FRONTEND_TAG"
+          docker compose -f infrastructure/docker-compose.yaml up -d --no-deps frontend

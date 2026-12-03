@@ -22,3 +22,8 @@ jobs:
   build:
     needs: test 
     uses: ./.gitea/workflows/ci-4-frontend-3-build.yaml
+
+  deploy:
+    needs: build
+    uses: ./.gitea/workflows/ci-4-frontend-4-deploy.yaml
+    secrets: inherit

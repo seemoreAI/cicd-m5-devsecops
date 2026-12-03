@@ -20,3 +20,8 @@ jobs:
   build:
     needs: test 
     uses: ./.gitea/workflows/ci-2-archiver-3-build.yaml
+
+  deploy:
+    needs: build
+    uses: ./.gitea/workflows/ci-2-archiver-4-deploy.yaml
+    secrets: inherit
