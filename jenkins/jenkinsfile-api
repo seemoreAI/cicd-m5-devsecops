@@ -1,0 +1,89 @@
+pipeline {
+    agent
+    {
+        label 'docker'
+    }
+    parameters {  
+        booleanParam(name: 'FORCE_ALL', defaultValue: false, description: 'Force the execution of every step as if there was a change')  
+    }  
+    environment {
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+        DOCKER = "192.168.56.12"
+        REGISTRY_URL = "${DOCKER}:5000"
+    }
+    stages {
+        stage('Lint the API') {
+            when { 
+                anyOf {
+                    changeset "services/api/**" 
+                    expression { return params.FORCE_ALL }
+                }
+            }
+            agent {
+                docker {
+                    image 'python:3.12'
+                    label 'docker'
+                    args '-u root' 
+                }
+            }
+            steps {
+                sh '''
+                echo '* Dockerfile linting ...'
+                wget -O hadolint -q https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+                install -o root -g root -m 0755 hadolint /usr/local/bin/hadolint
+                hadolint services/api/Dockerfile
+
+                echo '* Python code linting ...'
+                cd services/api
+                pip install bandit
+                bandit app.py --skip B104
+                '''
+            }
+        }
+        stage('Test the API') {
+            when { 
+                anyOf {
+                    changeset "services/api/**" 
+                    expression { return params.FORCE_ALL }
+                }
+            }
+            agent {
+                docker {
+                    image 'python:3.12-slim'
+                    label 'docker'
+                    args '-u root' 
+                }
+            }
+            steps {
+                sh '''
+                cd services/api
+                pip install flask redis pytest
+                python3 -m pytest tests/
+                '''
+            }
+        }
+        stage('Build the API') {
+            when { 
+                anyOf {
+                    changeset "services/api/**" 
+                    expression { return params.FORCE_ALL }
+                }
+            }
+            steps {
+                sh '''
+                cd services/api
+                docker build -t ${REGISTRY_URL}/task-manager-api:${IMAGE_TAG} -t ${REGISTRY_URL}/task-manager-api:latest .
+                docker push ${REGISTRY_URL}/task-manager-api:${IMAGE_TAG}
+                docker push ${REGISTRY_URL}/task-manager-api:latest
+                '''
+            }
+        }
+        stage('Clean')
+        {
+            steps
+            {
+                cleanWs()
+            }
+        }
+    }
+}
