@@ -61,7 +61,8 @@ pipeline {
                 echo '* Run DCLint ...'
                 wget -O dclint -q https://github.com/zavoloklom/docker-compose-linter/releases/download/v3.1.0/dclint-bullseye-amd64
                 install -o root -g root -m 0755 dclint /usr/local/bin/dclint
-                dclint ../../infrastructure/
+                pwd
+                dclint infrastructure/
                 '''
             }
         }
