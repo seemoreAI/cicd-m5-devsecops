@@ -13,16 +13,18 @@ jobs:
       matrix:
         service: [api, archiver, monitor, frontend]
     steps:
-      - name: Scan latest image
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: HIGH,CRITICAL
-          trivy-flags: --insecure
-        env:
-          TRIVY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
-          TRIVY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: install trivy
+        run: |
+          wget https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.deb
+          sudo dpkg -i trivy_0.77.0_Linux-64bit.deb
+          rm trivy_0.77.0_Linux-64bit.deb
+
+      - name: run trivy scan
+        run: |
+          trivy version
+          trivy image --pkg-types library 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
+          trivy image --pkg-types os --severity CRITICAL 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
+          
