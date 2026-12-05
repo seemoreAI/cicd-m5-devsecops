@@ -14,7 +14,7 @@ jobs:
         service: [api, archiver, monitor, frontend]
     steps:
       - name: Scan latest image
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
           format: table
