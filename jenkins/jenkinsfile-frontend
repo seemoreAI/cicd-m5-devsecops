@@ -72,12 +72,6 @@ pipeline {
                     expression { return params.FORCE_ALL }
                 }
             }
-            when { 
-                anyOf {
-                    changeset "services/frontend/**" 
-                    expression { return params.FORCE_ALL }
-                }
-            }
             steps {
                 sh '''
                 helm secrets upgrade --install ${RELEASE_NAME} ./charts/task-manager --reuse-values --set frontend.tag=${IMAGE_TAG} -f ./charts/task-manager/secrets.enc.yaml --atomic --timeout 5m --wait
