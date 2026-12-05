@@ -25,6 +25,6 @@ jobs:
       - name: run trivy scan
         run: |
           trivy version
-          trivy image --pkg-types library 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
-          trivy image --pkg-types os --severity CRITICAL 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
+          trivy image --pkg-types library --severity CRITICAL,HIGH --exit-code 1 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
+          trivy image --pkg-types os --severity CRITICAL --exit-code 1 192.168.56.12:5000/task-manager-${{ matrix.service }}:latest
           
