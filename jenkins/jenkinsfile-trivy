@@ -1,8 +1,8 @@
 pipeline {
-    agent
-    {
+    agent {
         label 'docker'
     }
+
     triggers {
         cron('0 20 * * *')
     }
@@ -12,37 +12,31 @@ pipeline {
     }
 
     stages {
-        stage('Scan Images') {
-            matrix {
-                axes {
-                    axis {
-                        name 'SERVICE'
-                        values 'api', 'archiver', 'monitor', 'frontend'
-                    }
-                }
-                stages {
-                    stage('Install Trivy') {
-                        steps {
-                            sh '''
-                                set -e
-                                wget -q https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.deb
-                                sudo dpkg -i trivy_0.77.0_Linux-64bit.deb
-                                rm -f trivy_0.77.0_Linux-64bit.deb
-                            '''
-                        }
-                    }
+        stage('Install Trivy') {
+            steps {
+                sh '''
+                    set -e
+                    if ! command -v trivy >/dev/null 2>&1 || ! trivy version | grep -q "0.77.0"; then
+                        wget -q https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.deb
+                        sudo dpkg -i trivy_0.77.0_Linux-64bit.deb
+                        rm -f trivy_0.77.0_Linux-64bit.deb
+                    fi
+                    trivy version
+                '''
+            }
+        }
 
-                    stage('Trivy Scan') {
-                        steps {
-                            sh '''
-                                set -e
-                                trivy version
-                                trivy image --pkg-types library --severity CRITICAL,HIGH --exit-code 1 "192.168.56.12:5000/task-manager-${SERVICE}:latest"
-                                trivy image --pkg-types os --severity CRITICAL --exit-code 1 "192.168.56.12:5000/task-manager-${SERVICE}:latest"
-                            '''
-                        }
-                    }
-                }
+        stage('Trivy Scan') {
+            steps {
+                sh '''
+                    FAILED=0
+                    for SERVICE in api archiver monitor frontend; do
+                        echo "=== Scanning task-manager-${SERVICE}:latest ==="
+                        trivy image --pkg-types library --severity CRITICAL,HIGH --exit-code 1 "192.168.56.12:5000/task-manager-${SERVICE}:latest" || FAILED=1
+                        trivy image --pkg-types os --severity CRITICAL --exit-code 1 "192.168.56.12:5000/task-manager-${SERVICE}:latest" || FAILED=1
+                    done
+                    exit $FAILED
+                '''
             }
         }
     }
